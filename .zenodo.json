@@ -1,0 +1,24 @@
+{
+  "title": "Threshold Probe: branching-ratio estimation with observability gates",
+  "upload_type": "software",
+  "description": "A minimal tool that estimates the branching ratio (eta) of a cascading system from event catalogues or activity matrices, with built-in gates that refuse to report a critical-looking estimate when cascade splitting is insufficient. Calibrated against synthetic Galton-Watson cascades with known branching ratio (max absolute bias 0.031 for m <= 1.0). Applied to four unrelated public datasets - solar flares (GOES, 2003-2013, 72,405 events), tornadoes (NOAA SPC, 1950-2023, 70,022 events), California earthquakes (USGS, 2020-2025, 2,976 events) and Potomac river discharge (USGS, 2017-2019) - eta falls monotonically as the event threshold is raised. A second, instrumented observation of the same convective season (ASOS wind gusts at six stations) yields an eta about 0.4 higher, showing that the reported value depends on the observation convention rather than on the system alone. The release also registers three falsifiable predictions about how branching-ratio estimates behave under coarse-graining and threshold changes; one of them was falsified by the authors' own data and revised before release, and the revision is documented rather than hidden.",
+  "creators": [
+    {
+      "name": "Xu, Jianjun",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "branching ratio",
+    "criticality",
+    "cascade",
+    "threshold",
+    "observability",
+    "self-organized criticality"
+  ],
+  "language": "eng",
+  "version": "1.0.0",
+  "publication_date": "2026-12-01",
+  "access_right": "open"
+}
