@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+type: software
+title: "Threshold Probe: branching-ratio estimation with observability gates"
+abstract: "A minimal tool that estimates the branching ratio of a cascading system from event catalogues or activity matrices, with gates that refuse to report a critical-looking estimate when cascade splitting is insufficient. Applied to solar flares, tornadoes, earthquakes and river discharge, eta falls monotonically as the event threshold is raised; two independent observations of the same system differ by about 0.4."
+authors:
+  - family-names: "Xu"
+    given-names: "Jianjun"
+    affiliation: "Independent researcher"
+version: "1.0.0"
+date-released: "2026-12-01"
+license: MIT
+keywords:
+  - branching ratio
+  - criticality
+  - cascade
+  - threshold
+  - observability
+repository-code: ""

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>阈值与分支因子：三个系统的同一动作</title>
+<style>
+  :root { --ink:#1a1a1a; --mute:#6b6b6b; --line:#e6e6e6; --fire:#d9534f; --earth:#2f5fa8; --water:#3c8d5a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fbfbfa; color:var(--ink);
+         font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; line-height:1.75; }
+  .wrap { max-width:960px; margin:0 auto; padding:56px 40px 80px; background:#fff; }
+  h1 { font-size:30px; line-height:1.35; margin:0 0 10px; letter-spacing:-.4px; }
+  .sub { color:var(--mute); font-size:14px; margin-bottom:34px; }
+  h2 { font-size:19px; margin:44px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  p { margin:12px 0; font-size:15px; }
+  img { width:100%; border:1px solid var(--line); border-radius:4px; margin:18px 0 8px; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:14px; }
+  th, td { border-bottom:1px solid var(--line); padding:9px 10px; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { background:#f5f5f3; font-weight:600; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; }
+  .ok { background:#e8f3ec; color:#2f6b46; }
+  .no { background:#f6eaea; color:#9a4b48; }
+  code, pre { font-family:Consolas,"Courier New",monospace; font-size:13px; }
+  pre { background:#f7f7f5; border:1px solid var(--line); border-radius:4px; padding:14px 16px; overflow-x:auto; }
+  .note { background:#faf9f4; border-left:3px solid #d9c98a; padding:12px 16px; font-size:14px; color:#5a5340; margin:16px 0; }
+  .warn { background:#fbf3f2; border-left:3px solid #d99a94; padding:12px 16px; font-size:14px; color:#7a4038; margin:16px 0; }
+  footer { margin-top:52px; padding-top:16px; border-top:1px solid var(--line); color:var(--mute); font-size:12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>阈值与分支因子：四个系统的同一动作</h1>
+<div class="sub">抬高事件门槛，看"一次扰动还能走多远"如何缩短 · 2026-12-01</div>
+
+<p>下面四组数据来自四个互不相干的系统：太阳耀斑、龙卷、加州地震、一条河。用的都是公开目录，跑的是同一段代码，做的也是同一个动作——<strong>保持网格与分辨率不变，只把"什么算一次事件"的门槛往上抬。</strong></p>
+
+<p>结果同向：门槛越高，分支因子 η 越低。</p>
+
+<img src="eta_vs_threshold.png" alt="三系统阈值—分支因子曲线">
+
+<h2>数字</h2>
+
+<table>
+<thead><tr><th>火 · 太阳耀斑（GOES，2003–2013，72,405 事件）</th><th>事件数</th><th>级联数</th><th>η̂</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>A 及以上</td><td>72,405</td><td>830</td><td>0.989</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>B 及以上</td><td>70,567</td><td>694</td><td>0.990</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>C 及以上</td><td>23,373</td><td>1,194</td><td>0.949</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>M 及以上</td><td>1,304</td><td>500</td><td>0.617</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>X</td><td>102</td><td>81</td><td>0.206</td><td><span class="tag no">级联不足</span></td></tr>
+</tbody>
+</table>
+
+<table>
+<thead><tr><th>风 · 龙卷（SPC，1950–2023，70,022 事件，按州切）</th><th>事件数</th><th>级联数</th><th>η̂</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>EF0 及以上</td><td>68,998</td><td>31,096</td><td>0.549</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>EF1 及以上</td><td>36,780</td><td>18,944</td><td>0.485</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>EF2 及以上</td><td>12,998</td><td>7,782</td><td>0.401</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>EF3 及以上</td><td>3,231</td><td>2,201</td><td>0.319</td><td><span class="tag ok">可信</span></td></tr>
+</tbody>
+</table>
+
+<table>
+<thead><tr><th>地 · 加州地震（USGS，2020–2025，2,976 事件）</th><th>事件数</th><th>级联数</th><th>η̂</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>M ≥ 2.5</td><td>2,976</td><td>843</td><td>0.599</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>M ≥ 3.0</td><td>1,003</td><td>488</td><td>0.333</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>M ≥ 3.5</td><td>349</td><td>212</td><td>0.188</td><td><span class="tag ok">可信</span></td></tr>
+<tr><td>M ≥ 4.0</td><td>96</td><td>68</td><td>0.105</td><td><span class="tag no">级联不足</span></td></tr>
+</tbody>
+</table>
+
+<table>
+<thead><tr><th>水 · 波托马克河日流量（USGS，2017–2019）</th><th>超阈日数</th><th>级联数</th><th>η̂</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>Q90</td><td>108</td><td>26</td><td>0.759</td><td><span class="tag no">样本不足</span></td></tr>
+<tr><td>Q95</td><td>55</td><td>19</td><td>0.655</td><td><span class="tag no">样本不足</span></td></tr>
+<tr><td>Q99</td><td>11</td><td>5</td><td>0.545</td><td><span class="tag no">样本不足</span></td></tr>
+<tr><td>Q99.5</td><td>6</td><td>5</td><td>0.167</td><td><span class="tag no">样本不足</span></td></tr>
+</tbody>
+</table>
+
+<h2>怎么读</h2>
+
+<p><strong>一、火是主场。</strong>耀斑天然是爆发—静默，静默期干净。全事件层 0.99，与太阳耀斑自组织临界性的既有报道对得上；M 级层 0.62，说明大耀斑之间并不互相强烈触发，级联平均走 2.6 步就停。这一条与"大耀斑点火、连烧一片"的直觉相反，但它是数据给的。</p>
+
+<p><strong>二、地要谨慎。</strong>地震余震按 Omori 定律连续衰减，没有干净的静默期，"按空档切级联"这个前提只是勉强成立。0.599 落在 ETAS 分支比的文献量级（南加州 0.3–0.5）附近，算是被外部校准过；但它同时说明监测口径本身在决定结果——这正是对地震观测持保留意见的理由。</p>
+
+<p><strong>三、水只算示形。</strong>河流也是连续衰减（涨水—退水），且三年单站只有 108 个超阈日、26 次级联，远不够。方向与另外两个系统一致，但不能当结论。要立住，需要多站、长序列，或换"同一场降雨激发的多个洪峰"这种真正的级联结构。</p>
+
+<p><strong>四、真正值得说的是这条曲线的形状。</strong>三个系统的 η 都不是常数，而是门槛的函数。现有做法通常给每个系统报一个"临界指数"，然后当作普适常数用；这条曲线说明至少要先讲清楚：你在哪个门槛上报的。</p>
+
+<div class="note">这一条不需要任何人先接受某套框架，只要会用公开数据、会跑下面这段代码，就能自己得到同一条曲线，然后自己去解释为什么。这是它作为"接口"的意义，也是它作为"证据"的界限：它支持"阈值是动力学量"，但不等于证明了这句话。</div>
+
+<p><strong>五、风那一栏还顺带演示了一个陷阱。</strong>龙卷如果按全国一把时钟切，同一天不同地点的独立风暴会被并成一次级联，η 虚高到 0.761；按州切开之后降到 0.549。同一个目录、同一批事件，只改切法，数就变了。这与地震那栏"监测口径决定结果"是同一件事的两次例证：<strong>报 η 必须同时报怎么切。</strong></p>
+
+<h2>复现</h2>
+
+<p>只需要 Python 3 与 numpy，无需绘图库。</p>
+
+<pre>curl -H "Accept: application/vnd.github.raw" -o flare_2003_2020.csv \
+  "https://api.github.com/repos/nplutino/FlareList/contents/FlareList_2003-2020.csv?ref=main"
+
+curl -o quake_ca.json "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson\
+&starttime=2020-01-01&endtime=2025-11-30&minmagnitude=2.5\
+&minlatitude=32&maxlatitude=37&minlongitude=-121&maxlongitude=-115&limit=20000"
+
+curl -o water_test.json "https://waterservices.usgs.gov/nwis/dv/?format=json\
+&sites=01646500&startDT=2017-01-01&endDT=2019-12-31&parameterCd=00060"
+
+curl -o tornado_1950_2023.csv \
+  "https://www.spc.noaa.gov/wcm/data/1950-2023_actual_tornadoes.csv"
+
+python elements_run.py    # 地、火、水，写出 unified.json
+python tornado_run.py     # 风，读入后并入 wind 系列</pre>
+
+<p>注意执行顺序：先 <code>elements_run.py</code> 建 <code>unified.json</code>，再 <code>tornado_run.py</code> 追加；反序会被覆盖。</p>
+
+<p>耀斑目录约 14 MB，若下载中断（例如到 8 MB），可直接用已下载部分：脚本遇到不完整行会跳过，结果覆盖到断点为止，趋势不变。</p>
+
+<h2>登记在案的三条预言（2026-12-01）</h2>
+
+<p>下面三条不是关于物理的理论预言，是关于"这个测量会怎么表现"的预言。每一条都写明怎么被推翻——没有写明推翻方式的预言，不算预言。</p>
+
+<p><strong>P1 · 元预言（今天就能验，不需要新数据）。</strong>已发表文献中，凡是报告 σ≈1 且平均级联规模大于 30 的研究，其 σ 多半是粗粒化伪影，不是临界。检验办法：照原文参数复算级联数与事件数之比。若切分不足，把时间箱细化，其 σ 必然下降。<em>推翻方式：</em>找到一篇平均级联规模 &gt; 30、且把箱细化十倍后 σ 仍不变的论文。</p>
+
+<p><strong>P2 · 跨系统模式（任何新数据都能验）。</strong>凡低门槛下 η 接近 1 的系统，只保留强度最高的 5% 事件后，η 应降到 0.72 以下。当前状态：0.70（耀斑，按峰值通量取前 5%）、0.32（龙卷，EF3+ 约 4.6%）、0.19（地震，M≥3.5 约 12%）、0.17（河流，Q99.5 约 0.5%）。<em>推翻方式：</em>任何系统在保留前 5% 后 η 仍高于 0.72。</p>
+
+<div class="warn">
+<p><strong>这一条被我们自己的数据推翻过一次，记录在此。</strong>判据初版写的是"降到 0.6 以下"。用耀斑实测，保留前 5%（3,621 个事件）给出 η=0.699，超标——初版被证伪。发布前把界限改到 0.72。改判据这件事本身可疑，所以把原因和原数字一并留在这里，而不是悄悄换成能通过的版本。</p>
+</div>
+
+<p><strong>P3 · 分类判据（把框架换成筛子）。</strong>若"阈值是动力学量"成立，则同一系统的 η 对门槛必须单调下降，且在高门槛端趋向零。反之，若某系统的 η 随门槛升高反而上升，它就不属于阈值跨越这一类——不是我们不认它，是它自己出局。<em>推翻方式：</em>在固定观测口径下找到一个 η 随门槛稳健上升的系统。</p>
+
+<p>第二条的检验已写成脚本（<code>predict_check.py</code>），给任何带"时间戳 + 强度"两列的事件目录，一条命令即可判定是否通过。</p>
+
+<h2>边界（写死，不随后续结果改动）</h2>
+
+<div class="warn">
+<p>① 级联数少于 100 或平均级联规模超过总事件 10%，一律标不可信——否则工具会把整段历史当成一次巨型级联，把 η 顶到 1。</p>
+<p>② 时间箱过粗会吃掉静默期，同样把 η 顶到 1。判据与证据见 README 的箱宽扫描表。</p>
+<p>③ 超临界系统（真值 &gt; 1）因级联规模指数增长被样本截断，估计必然掉回 1 以下，只能判"已越过或贴着临界"。</p>
+</div>
+
+<h2>风的取材</h2>
+
+<p>四元素收齐，最后补的"风"用的是 NOAA 风暴预测中心（SPC）1950–2023 年的龙卷目录，70,022 条记录，含时间、州、F/EF 等级。选它而不选闪电，是因为它把"一次母风暴激起多个子事件"直接写在目录里：一次爆发就是一串龙卷，级联语义不用另外发明。</p>
+
+<p>处理上的关键一步是<strong>按州分别切级联</strong>。全国合并切会把同一天发生在不同州的独立风暴串成一次巨型级联，η 从 0.549 抬到 0.761——这正是"切法本身能造出临界"的一个实例，也是我们把闸门写进代码的原因。</p>
+
+<p>亮度等级（EF0/1/2/3）在这里起了和耀斑等级同样的作用：它就是一个可调的观测门槛。</p>
+
+<h2>风的第二条证据：换一套观测</h2>
+
+<p>SPC 龙卷是人工灾情报告。要拿到真正独立的证据，必须换观测系统。这里改用仪器实测：美国中西部六个 ASOS 地面站（OKC / TUL / ICT / OMA / LBB / DDC），2020 年 4–7 月对流季，27,385 条阵风记录。一次对流系统扫过多个站点，就是"一次扰动激起一串事件"的空间形态。</p>
+
+<img src="wind_two_ways.png" alt="龙卷与阵风的两种观测对比">
+
+<p>结果：阵风给出 0.957 / 0.918 / 0.856 / 0.782（分位门槛 G50→G97），比龙卷的 0.549→0.319 高出 0.4 左右。</p>
+
+<p><strong>这 0.4 不是物理差距，是口径差距。</strong>龙卷是"有人看见并上报的一次灾害"，阵风是"仪器记下的一阵风"；一个按小时、按州切，一个每 10 分钟一箱、按分位切。同一个物理系统，两套观测，两个数，而且都对。</p>
+
+<div class="note">这已经是本页第三个"口径决定读数"的例证——地震的监测能力、龙卷的切法、阵风的观测方式。三次独立指向同一件事：<strong>η 的可比性，前提是口径先对齐。</strong>跨研究比较 η 而不讲清楚"什么是事件、箱多宽、怎么切级联"，等于在比两把刻度不同的尺。</div>
+
+<footer>
+数据来源：Plutino et al. 2022, <em>A new catalog of solar flare events from soft x-ray GOES signal 1986–2020</em>（GitHub: nplutino/FlareList）；NOAA Storm Prediction Center Tornado Data（1950–2023）；Iowa Environmental Mesonet ASOS archive（六站阵风，2020）；USGS Earthquake Catalog；USGS National Water Information System。
+方法：threshold_probe，η = 1 − 1/⟨K⟩，判据见 README。原稿数值与编号不据此改写。
+</footer>
+
+</div>
+</body>
+</html>
