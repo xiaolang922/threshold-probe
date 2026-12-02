@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this code or the results it produces, please cite it as below."
+title: "threshold-probe: shell-resolved dissipation budget of a threshold-gated feedback term in three-dimensional Navier-Stokes"
+type: software
+authors:
+  - family-names: Xu
+    given-names: Jianjun
+    alias: 竖舌
+    affiliation: "independent researcher"
+version: 0.1.0
+date-released: 2026-12-02
+url: "https://github.com/xiaolang922/threshold-probe"
+repository-code: "https://github.com/xiaolang922/threshold-probe"
+license: MIT
+keywords:
+  - Navier-Stokes
+  - threshold cascade
+  - scale-dependent eddy viscosity
+  - spectral budget
+  - dissipation
+abstract: >-
+  Shell-resolved measurement of the work done by a threshold-gated feedback term
+  on the vorticity equation. The feedback work is negative on every spectral shell
+  (no injecting shell), its ratio to viscous dissipation decreases monotonically
+  and settles onto a plateau beyond k~8, and the plateau equals the
+  dissipation-weighted mean of the gate field. Implementation: 48^3 and 128^3,
+  pseudo-spectral, dealiased.
+references:
+  - type: software
+    title: "dpsi_budget.py"
+    authors:
+      - family-names: Xu
+        given-names: Jianjun
+    version: 0.1.0

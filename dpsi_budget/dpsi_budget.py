@@ -90,6 +90,66 @@ def measure(w_hat, psi_hat, qc):
 
     psi_hat_cpu = ns.to_cpu(psi_hat)
 
+    # gradient-energy share inside the supercritical region:
+    #   g = int_H |grad omega|^2 / int |grad omega|^2
+    # and the conditional mean of Psi there.  These give the analytic
+    # decomposition of the high-k plateau, see docs.
+    grad_sq = xp.zeros_like(q)
+    dw = []
+    for i in range(3):
+        row = []
+        for kk in (ns.KX, ns.KY, ns.KZ):
+            g = ns.ifftn(1j * kk * w_hat[i])
+            row.append(g)
+            grad_sq += g ** 2
+        dw.append(row)
+
+    # exact identity (Parseval + integration by parts):
+    #   sum_k P_Psi(k) = -int Psi|grad w|^2  -  int w (grad Psi . grad w)
+    # i.e. an AMPLITUDE term A and a GRADIENT-CROSS term C.  The plateau is
+    # (A + C)/(nu int |grad w|^2); C is the fingerprint of the threshold
+    # gate, which makes Psi non-smooth across the q = Qc surface.
+    A_int = float(ns.to_cpu(xp.mean(psi * grad_sq)))
+    # cross term evaluated with real-space finite differences (robust):
+    #   C = - int w . (grad Psi . grad w)
+    psi_np = ns.to_cpu(psi)
+    w_np = ns.to_cpu(w)
+    dps = np.gradient(psi_np)
+    dws = [np.gradient(w_np[i]) for i in range(3)]
+    C_int = 0.0
+    for i in range(3):
+        for j in range(3):
+            C_int -= float(np.mean(w_np[i] * dps[j] * dws[i][j]))
+    G_int = float(ns.to_cpu(xp.mean(grad_sq)))
+
+    if os.environ.get("BUDGET_DBG"):
+        ss = 0.0
+        for i in range(3):
+            w_i = ns.ifftn(w_hat[i])
+            lp = ns.ifftn(-ns.K2 * w_hat[i])
+            ss += float(ns.to_cpu(xp.mean(w_i * psi * lp)))
+        tot = float(np.sum(p_fb)) / float(np.sum(p_nu))
+        print(f"[DBG] mean(w*Psi*lapw)={ss:.4e} -(A+C)={-(A_int + C_int):.4e} "
+              f"shell_ratio={tot:.4f} A+C over nuG={(A_int + C_int) / ns.NU / G_int:.4f}")
+
+    g_share = float(ns.to_cpu(
+        xp.mean(H * grad_sq) / (xp.mean(grad_sq) + 1e-30)))
+    psi_H = float(ns.to_cpu(
+        xp.mean(H * psi) / (xp.mean(H) + 1e-30)))
+    psi_E = float(ns.to_cpu(
+        xp.mean(psi * q) / (xp.mean(q) + 1e-30)))
+
+    # the plateau is set by the Psi seen by the HIGH-k vorticity itself:
+    # weight = |omega_{k>8}|^2 field.  This is the spectral-to-physical
+    # counterpart of the shell-wise ratio and should reproduce it.
+    kmag = xp.sqrt(ns.K2)
+    hf = (kmag > 8.0)
+    w_hf = xp.zeros_like(q)
+    for i in range(3):
+        w_hf += ns.ifftn(w_hat[i] * hf) ** 2
+    psi_HF = float(ns.to_cpu(
+        xp.mean(psi * w_hf) / (xp.mean(w_hf) + 1e-30)))
+
     return {
         "p_fb": bin_shell(p_fb),
         "p_nu": bin_shell(p_nu),
@@ -97,6 +157,15 @@ def measure(w_hat, psi_hat, qc):
         "psi_hat": psi_hat_cpu,
         "supercritical": float(ns.to_cpu(xp.mean(H))),
         "psi_max": float(ns.to_cpu(xp.max(xp.abs(psi)))),
+        "psi_mean": float(ns.to_cpu(xp.mean(psi))),
+        "g_share": g_share,
+        "psi_H": psi_H,
+        "psi_E": psi_E,
+        "psi_HF": psi_HF,
+        "A_int": A_int / (G_int + 1e-30),
+        "num": A_int,
+        "den": G_int,
+        "C_int": C_int / (G_int + 1e-30),
         "winf": float(ns.to_cpu(xp.sqrt(xp.max(q)))),
     }
 
@@ -128,7 +197,16 @@ def main():
     acc_psi = np.zeros(KMAX)
     acc_sc = 0.0
     acc_pmax = 0.0
+    acc_pmean = 0.0
     acc_winf = 0.0
+    acc_g = 0.0
+    acc_psiH = 0.0
+    acc_psiE = 0.0
+    acc_psiHF = 0.0
+    acc_A = 0.0
+    acc_C = 0.0
+    acc_num = 0.0
+    acc_den = 0.0
     n_acc = 0
     dts = []
 
@@ -148,7 +226,16 @@ def main():
             acc_psi += psi_spectrum(m["psi_hat"])
             acc_sc += m["supercritical"]
             acc_pmax += m["psi_max"]
+            acc_pmean += m["psi_mean"]
             acc_winf += m["winf"]
+            acc_g += m["g_share"]
+            acc_psiH += m["psi_H"]
+            acc_psiE += m["psi_E"]
+            acc_psiHF += m["psi_HF"]
+            acc_A += m["A_int"]
+            acc_C += m["C_int"]
+            acc_num += m["num"]
+            acc_den += m["den"]
             n_acc += 1
 
         if step % 200 == 0:
@@ -193,7 +280,15 @@ def main():
         "psi_spec": psi_s,
         "supercritical": acc_sc / n_acc,
         "psi_max": acc_pmax / n_acc,
+        "psi_mean": acc_pmean / n_acc,
         "winf": acc_winf / n_acc,
+        "g_share": acc_g / n_acc,
+        "psi_H": acc_psiH / n_acc,
+        "psi_E": acc_psiE / n_acc,
+        "psi_HF": acc_psiHF / n_acc,
+        "A_int": acc_A / n_acc,
+        "C_int": acc_C / n_acc,
+        "psi_W": acc_num / (acc_den + 1e-30),
         "dt_median": float(np.median(dts)),
         "elapsed_s": time.time() - start,
     }
@@ -212,7 +307,7 @@ def main():
     print()
     print(f"[{TAG}] t_final={t:.2f} steps={step} samples={n_acc} "
           f"elapsed={data['elapsed_s']:.1f}s")
-    print(f"[{TAG}] ||w||inf={data['winf']:.3f} psi_max={data['psi_max']:.3e} "
+    print(f"[{TAG}] ||w||inf={data['winf']:.3f} psi_max={data['psi_max']:.3e} psi_mean={data['psi_mean']:.3e} "
           f"supercritical={data['supercritical']:.4f}")
 
     frac_pos = float(np.mean(fb > 0))
@@ -234,3 +329,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+
