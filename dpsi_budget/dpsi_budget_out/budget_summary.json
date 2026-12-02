@@ -1,0 +1,26 @@
+{
+ "lam1e3": {
+  "plateau_fb_over_nu": -0.9490798160115731,
+  "min_ratio": -9.721632145361315,
+  "max_ratio": -0.8911099715352069,
+  "k_of_min": 1.0,
+  "k_of_max": 28.0,
+  "any_positive_shell": false
+ },
+ "lam1e4": {
+  "plateau_fb_over_nu": -0.13603139212421417,
+  "min_ratio": -1.7959730603829447,
+  "max_ratio": -0.13271185193124369,
+  "k_of_min": 1.0,
+  "k_of_max": 27.0,
+  "any_positive_shell": false
+ },
+ "lam1e3_N128": {
+  "plateau_fb_over_nu": -0.8565328872971169,
+  "min_ratio": -14.05165093307891,
+  "max_ratio": -0.8229753718405014,
+  "k_of_min": 1.0,
+  "k_of_max": 24.0,
+  "any_positive_shell": false
+ }
+}
